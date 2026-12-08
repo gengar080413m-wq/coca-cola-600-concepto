@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coca-Cola 600 ml · Concepto visual no oficial</title>
+  <meta name="description" content="Concepto visual no oficial dedicado a la botella Coca-Cola de 600 ml: ocho pantallas con el producto como protagonista.">
+  <meta name="theme-color" content="#F40009">
+  <!-- crossorigin: las máscaras CSS se piden en modo CORS; sin él la precarga no se reutiliza (M-1) -->
+  <link rel="preload" as="image" href="assets/img/logotipo.svg" type="image/svg+xml" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#s2">Saltar al contenido</a>
+
+  <!-- Fondo fijo: su color cambia con la pantalla activa (transición tipo Morph) -->
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="nav" data-theme="red">
+    <div class="nav__inner">
+      <a class="nav__logo" href="#s1" aria-label="Inicio"><span class="logo" role="img" aria-label="Coca-Cola"></span></a>
+      <span class="nav__brand">Concepto 600 ml</span>
+      <nav class="nav__links" aria-label="Secciones">
+        <a href="#s2">Perfil</a>
+        <a href="#s3">Producto</a>
+        <a href="#s4">Experiencia</a>
+        <a href="#s8">Contacto</a>
+      </nav>
+      <!-- Móvil y tableta: abre la lista de las 8 pantallas (#pantallas) -->
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="pantallas">
+        <span class="nav__toggle-icon" aria-hidden="true"></span><span class="sr">Menú de pantallas</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="dots" id="pantallas" aria-label="Pantallas">
+    <a href="#s1" aria-label="Pantalla 1: portada"></a>
+    <a href="#s2" aria-label="Pantalla 2: perfil"></a>
+    <a href="#s3" aria-label="Pantalla 3: presentación"></a>
+    <a href="#s4" aria-label="Pantalla 4: experiencia"></a>
+    <a href="#s5" aria-label="Pantalla 5: composición"></a>
+    <a href="#s6" aria-label="Pantalla 6: información"></a>
+    <a href="#s7" aria-label="Pantalla 7: campaña"></a>
+    <a href="#s8" aria-label="Pantalla 8: cierre"></a>
+  </nav>
+
+  <main>
+    <!-- 01 · Portada -->
+    <section class="screen s1" id="s1" data-theme="red" data-bg="#F40009" aria-label="Portada">
+      <span class="cine-light" aria-hidden="true"></span>
+      <div class="stage">
+        <div class="s1__bars a a--left" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 class="s1__logo a a--scale"><span class="logo" role="img" aria-label="Coca-Cola"></span><span class="sr">Coca-Cola 600 ml, concepto visual</span></h1>
+        <p class="s1__tag a a--up" style="--d:.35s">El sabor original, listo para destapar</p>
+        <a class="s1__hint a a--up" style="--d:.6s" href="#s2">Desliza<span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <!-- 02 · Perfil (Company Profile) -->
+    <section class="screen s2" id="s2" data-theme="red" data-bg="#E10010" aria-labelledby="s2-t">
+      <!-- s2__light: luz ambiental que cruza el fondo una vez al entrar (js/s2-cine.js) -->
+      <div class="s2__texture" aria-hidden="true"><div class="drops drops--fine" data-drops="150"></div><span class="s2__light"></span></div>
+      <div class="s2__band" aria-hidden="true"></div>
+      <div class="stage">
+        <div class="s2__logo a a--grow"><span class="logo" role="img" aria-label="Coca-Cola"></span></div>
+        <h2 class="pill s2__pill a a--up" style="--d:.2s" id="s2-t">Hecha para disfrutar</h2>
+        <p class="s2__text a a--up" style="--d:.3s">La 600&nbsp;ml de siempre, con el sabor que conoces. Rojo intenso, bien fría y con burbujas en cada sorbo: tu compañera de principio a fin.</p>
+        <!-- s2__hero: contenedor que mueve solo GSAP (js/s2-cine.js); la <img> conserva su entrada .a, su flotación y el parallax -->
+        <div class="s2__hero">
+          <span class="s2__halo" aria-hidden="true"></span>
+          <img class="bottle s2__bottle a a--right" style="--d:.1s" src="assets/img/botella-frente-b.webp" width="178" height="516" alt="Botella de Coca-Cola de 600 ml de frente, con gotas de condensación" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Presentación del producto -->
+    <section class="screen s3" id="s3" data-theme="light" data-bg="#FFFFFF" aria-labelledby="s3-t">
+      <div class="stage">
+        <div class="bgword bgword--pink a a--fade" aria-hidden="true"><span>COCA-COLA</span><span>COCA-COLA</span><span>COCA-COLA</span><span>COCA-COLA</span></div>
+        <div class="drops drops--splash s3__drops a a--fade" style="--d:.5s" data-drops="26" aria-hidden="true"></div>
+        <img class="bottle s3__bottle a a--diag" src="assets/img/botella-inclinada.webp" width="245" height="501" alt="Botella de Coca-Cola de 600 ml inclinada, sabor original" loading="lazy" decoding="async">
+        <h2 class="title s3__title a a--fade" style="--d:.25s" id="s3-t">Presentación 600&nbsp;ml</h2>
+        <div class="s3__circle a a--circle" style="--d:.15s">
+          <p class="s3__ctitle">Sabor<br>original</p>
+          <p>Envase de PET transparente con tapa de rosca: el tamaño justo para llevarla a donde vayas.</p>
+          <p>La etiqueta roja de siempre: la reconoces al instante y sabes lo que te espera.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Producto y experiencia -->
+    <section class="screen s4" id="s4" data-theme="dark" data-bg="#1E1E20" aria-labelledby="s4-t">
+      <!-- Luz ambiental (js/cine.js): foco cálido tras la foto y una luz que cruza una vez -->
+      <span class="s4__amb" aria-hidden="true"></span><span class="cine-light" aria-hidden="true"></span>
+      <div class="stage">
+        <div class="bgword bgword--grey a a--fade" aria-hidden="true"><span>COCA-COLA</span><span>COCA-COLA</span><span>COCA-COLA</span><span>COCA-COLA</span></div>
+        <h2 class="title s4__title a a--left" id="s4-t">Bien fría, mejor</h2>
+        <p class="s4__text a a--left" style="--d:.1s">Hielo, condensación y ese primer sorbo que lo cambia todo. Tómala bien fría: el sonido de la tapa ya es parte del sabor.</p>
+        <div class="s4__silhouette a a--fade" style="--d:.25s">
+          <p>Sírvela con hielo o disfrútala directo de la botella: así sabe mejor tu 600&nbsp;ml.</p>
+        </div>
+        <figure class="s4__photo a a--drop" style="--d:.2s">
+          <img src="assets/img/escena-hielo.webp" width="454" height="508" alt="Botella de Coca-Cola de 600 ml entre cubos de hielo" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <!-- 05 · Composición promocional -->
+    <section class="screen s5" id="s5" data-theme="red" data-bg="#F40009" aria-labelledby="s5-t">
+      <div class="stage">
+        <div class="s5__titles" id="s5-t" role="heading" aria-level="2">
+          <span class="title a a--up">Fría</span>
+          <span class="title a a--up" style="--d:.08s">Intensa</span>
+          <span class="title a a--up" style="--d:.16s">Original</span>
+        </div>
+        <figure class="card s5__card-img a a--up" style="--d:.25s">
+          <img src="assets/img/escena-blanca.webp" width="508" height="508" alt="Botella de Coca-Cola de 600 ml sobre fondo blanco" loading="lazy" decoding="async">
+        </figure>
+        <p class="card s5__card-text a a--up" style="--d:.32s">Un solo formato, una sola etiqueta: la 600&nbsp;ml que te acompaña todo el día.</p>
+        <div class="s5__beam a a--beam" aria-hidden="true"></div>
+        <div class="s5__shadow a a--fade" style="--d:.35s" aria-hidden="true"></div>
+        <img class="bottle s5__bottle a a--rise" style="--d:.2s" src="assets/img/botella-frente.webp" width="180" height="516" alt="Botella de Coca-Cola de 600 ml sobre un pedestal de luz" loading="lazy" decoding="async">
+        <h3 class="title title--sm s5__rtitle a a--right" style="--d:.1s">Hecha para destacar</h3>
+        <p class="card s5__c1 a a--right" style="--d:.18s">Rojo, blanco y burbujas: una botella que se reconoce desde lejos.</p>
+        <p class="card s5__c2 a a--right" style="--d:.26s">El tamaño ideal para el trabajo, la escuela o el camino.</p>
+        <p class="card s5__c3 a a--right" style="--d:.34s">Gotas y brillo: frescura que se ve antes de probarla.</p>
+      </div>
+    </section>
+
+    <!-- 06 · Información y producto -->
+    <section class="screen s6" id="s6" data-theme="light" data-bg="#EDEDED" aria-labelledby="s6-t">
+      <div class="stage">
+        <img class="bottle s6__bottle a a--left" src="assets/img/botella-frente-c.webp" width="175" height="492" alt="Botella de Coca-Cola de 600 ml" loading="lazy" decoding="async">
+        <div class="ring s6__ring a a--fade" style="--d:.2s" aria-hidden="true"></div>
+        <h2 class="title s6__title a a--fade" id="s6-t">El formato</h2>
+        <p class="s6__box a a--up" style="--d:.12s">Seiscientos mililitros en PET transparente, con tapa de rosca para abrirla y cerrarla cuando quieras.</p>
+        <p class="pill pill--red s6__pill a a--right" style="--d:.2s">Para llevar contigo</p>
+        <div class="s6__text a a--up" style="--d:.28s">
+          <p>Ligera y resistente, la 600&nbsp;ml acompaña la comida, el trabajo o el camino de regreso a casa.</p>
+          <p>Su forma se reconoce incluso sin ver la etiqueta: tu Coca-Cola de siempre, en el tamaño perfecto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · Campaña visual -->
+    <section class="screen s7" id="s7" data-theme="light" data-bg="#FFFFFF" aria-labelledby="s7-t">
+      <div class="stage">
+        <h2 class="title title--giant s7__title a a--zoom" id="s7-t">Sabor original</h2>
+        <img class="bottle s7__bottle a a--rise" style="--d:.15s" src="assets/img/botella-frente-d.webp" width="176" height="499" alt="Botella de Coca-Cola de 600 ml de frente" loading="lazy" decoding="async">
+        <div class="redbox s7__box-l a a--left" style="--d:.25s"><h3>Icono</h3><p>Su forma y su etiqueta roja se reconocen en cualquier lugar.</p></div>
+        <p class="s7__p-l a a--up" style="--d:.35s">Una botella que ya es parte de la mesa, de la fiesta y de la calle.</p>
+        <div class="redbox s7__box-r a a--right" style="--d:.25s"><h3>Momento</h3><p>Una pausa, una plática, una comida: la 600&nbsp;ml encaja en el ritmo de tu día.</p></div>
+        <p class="s7__p-r a a--up" style="--d:.35s">Compártela, guárdala para después o disfrútala bien fría ahora mismo.</p>
+      </div>
+    </section>
+
+    <!-- 08 · Cierre -->
+    <section class="screen s8" id="s8" data-theme="red" data-bg="#F40009" aria-labelledby="s8-t">
+      <div class="stage">
+        <div class="drops drops--loose" data-drops="34" aria-hidden="true"></div>
+        <figure class="s8__photo a a--left">
+          <img src="assets/img/escena-salpicadura.webp" width="507" height="510" alt="Botella de Coca-Cola de 600 ml con salpicadura de refresco y cubos de hielo" loading="lazy" decoding="async">
+        </figure>
+        <h2 class="title title--giant s8__title a a--down" id="s8-t">Gracias</h2>
+        <hr class="s8__line a a--line" style="--d:.2s">
+        <p class="pill s8__pill a a--up" style="--d:.28s">Tu 600&nbsp;ml de siempre</p>
+        <p class="s8__text a a--up" style="--d:.36s">Disfruta tu Coca-Cola 600&nbsp;ml bien fría: el sabor original, de la primera burbuja al último sorbo.</p>
+        <p class="s8__legal s8__legal--mini a a--fade" style="--d:.5s">Proyecto de portafolio no oficial. Sin afiliación con The Coca-Cola Company.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js" defer></script>
+  <!-- Fase 3: coreografías con GSAP 3.15.1, copia local (sin depender del CDN).
+       Descargada de jsDelivr el 6-dic-2026; sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f
+       (la misma huella que la versión del CDN). Si no carga, la landing funciona como antes. -->
+  <script src="js/vendor/gsap.min.js" defer></script>
+  <script src="js/s2-cine.js" defer></script>
+  <script src="js/cine.js" defer></script>
+</body>
+</html>

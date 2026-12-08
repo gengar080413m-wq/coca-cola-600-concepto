@@ -1,0 +1,568 @@
+/* =========================================================
+   Coca-Cola 600 ml · concepto visual no oficial
+   Ocho pantallas 16:9 (referencia: docs/section-map.md).
+   Escritorio: cada pantalla es un "escenario" 16:9 con
+   posiciones en % y tipografía en unidades del contenedor.
+   Móvil y vertical: las capas pasan a flujo en columna.
+   ========================================================= */
+
+:root {
+  /* Paleta de trabajo (visual-analysis §5.2) */
+  --rojo: #F40009;
+  --rojo-osc: #B5000B;
+  --rojo-tex: #E10010;
+  --blanco: #FFFFFF;
+  --gris-claro: #EDEDED;
+  --negro: #141414;
+  --oscuro: #1E1E20;
+  --gris-texto: #4D4D4D;
+  --rosa: #F5C8CC;
+
+  /* Tipografía: palo seco muy gruesa para titulares, humanista para texto */
+  /* Titulares (I-7): "Arial Black" solo tiene un peso (900). Con peso 900 explícito
+     se ve igual en Windows y macOS, y donde no existe (iOS, Android) el sistema usa
+     el corte más grueso de su fuente: SF Pro Black en iOS y Roboto Black en Android,
+     en lugar de un peso normal. Sin fuentes descargadas. */
+  --font-display: "Archivo Black", "Arial Black", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --w-display: 900;
+  --font-text: "Segoe UI", "Open Sans", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  --dur: 1.05s;
+
+  --radius: .9cqw;
+  /* 18,67 px = 14 pt en negrita: umbral WCAG de "texto grande". El blanco sobre el
+     rojo de marca da 4,33:1, válido (≥ 3:1) solo a partir de este tamaño. */
+  --txt-grande: 1.1667rem;
+  --stage-w: min(100vw, 177.78svh);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  color: var(--negro);
+  background: var(--rojo);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+/* Indicador de foco visible en todos los enlaces y botones (WCAG 2.4.7) */
+:where(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+figure { margin: 0; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: var(--w-display); }
+
+.sr, .skip:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip:focus { position: fixed; z-index: 100; top: 1rem; left: 1rem; padding: .6rem 1rem; background: var(--blanco); color: var(--negro); border-radius: .5rem; }
+
+/* ---------- Fondo fijo que cambia de color ---------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--bg, var(--rojo));
+  transition: background-color .9s var(--ease-inout);
+}
+
+/* ---------- Logotipo (máscara: el color lo pone CSS) ----------
+   Fuente: SVG de Wikimedia Commons (File:Coca-Cola_logo.svg, dominio público,
+   marca registrada), sin modificar; proporción = viewBox 615.08 × 192.94.
+   Respaldo: assets/img/logotipo.webp (máscara de la hoja 3, proporción 306/106). */
+.logo {
+  display: inline-block;
+  aspect-ratio: 615.08 / 192.94;
+  width: 100%;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/img/logotipo.svg") center / contain no-repeat;
+          mask: url("../assets/img/logotipo.svg") center / contain no-repeat;
+}
+
+/* ---------- Navegación ---------- */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  pointer-events: none;
+  color: var(--blanco);
+  transition: color .6s var(--ease-inout), opacity .6s var(--ease-inout), transform .6s var(--ease-out);
+}
+.nav[data-theme="light"] { color: var(--negro); }
+.nav[data-theme="light"] .nav__logo, .nav[data-theme="dark"] .nav__logo { color: var(--rojo); }
+.nav.is-hidden { opacity: 0; transform: translateY(-100%); }
+/* Escritorio: mientras se pasa de una pantalla a otra, el contenido (por ejemplo, el
+   círculo rojo de 03) cruzaría por debajo de la barra transparente. La barra se
+   desvanece durante el paso y vuelve al llegar a la pantalla, como en la referencia,
+   donde la barra forma parte de cada diapositiva (js/main.js, .is-moving). */
+.nav.is-moving:not(:focus-within) { opacity: 0; transition-duration: .2s; }
+.nav.is-moving:not(:focus-within) .nav__inner > * { pointer-events: none; }
+/* En 01 la barra está oculta: reaparece si recibe el foco del teclado y,
+   mientras está oculta, no capta clics (I-5) */
+.nav.is-hidden:focus-within { opacity: 1; transform: none; }
+.nav.is-hidden:not(:focus-within) .nav__inner > * { pointer-events: none; }
+.nav__toggle { display: none; }
+.nav__inner {
+  width: var(--stage-w); margin: 0 auto;
+  display: flex; align-items: center; gap: 3%;
+  padding: clamp(.6rem, 1.6vw, 1.6rem) 3%;
+  container-type: inline-size;
+}
+.nav__inner > * { pointer-events: auto; }
+.nav__logo { width: 9%; min-width: 74px; color: var(--blanco); transition: color .6s; }
+.nav__brand { font: var(--w-display) var(--txt-grande)/1 var(--font-display); letter-spacing: -.01em; white-space: nowrap; }
+.nav__links { margin-left: auto; display: flex; gap: clamp(1rem, 5vw, 6rem); }
+.nav__links a {
+  color: inherit; text-decoration: none;
+  font: 700 var(--txt-grande)/1 var(--font-text);
+  position: relative; padding: .3em 0;
+}
+.nav__links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.15em; height: 2px;
+  background: currentColor; transform: scaleX(0); transform-origin: left;
+  transition: transform .4s var(--ease-out);
+}
+.nav__links a:hover::after, .nav__links a:focus-visible::after { transform: scaleX(1); }
+
+/* Puntos de navegación */
+.dots {
+  position: fixed; right: clamp(.5rem, 1.2vw, 1.4rem); top: 50%; z-index: 20;
+  transform: translateY(-50%);
+  display: grid; gap: .65rem;
+}
+.dots a {
+  width: .6rem; height: .6rem; border-radius: 50%;
+  border: 2px solid currentColor; color: var(--dot, var(--blanco));
+  transition: background-color .3s, transform .3s var(--ease-out), color .6s;
+}
+.dots a[aria-current="true"] { background: currentColor; transform: scale(1.3); }
+.dots[data-theme="light"] { --dot: var(--rojo); }
+
+/* ---------- Pantallas y escenario ---------- */
+.screen {
+  position: relative;
+  height: 100svh; min-height: 34rem;
+  display: grid; place-items: center;
+  overflow: hidden;
+  scroll-snap-align: start;
+  isolation: isolate;
+  background-color: var(--screen-bg, transparent); /* fondo propio (js/main.js) */
+}
+.stage {
+  position: relative;
+  width: var(--stage-w);
+  aspect-ratio: 16 / 9;
+  max-height: 100svh;
+  container-type: size;
+}
+.stage > * { position: absolute; }
+
+/* Tipografía común (unidades del escenario: 1cqh = 1 % del alto) */
+.title {
+  font: var(--w-display) 8cqh/.92 var(--font-display);
+  text-transform: uppercase; letter-spacing: -.02em;
+}
+.title--sm { font-size: 5.4cqh; }
+.title--giant { font-size: 15.5cqh; line-height: .9; letter-spacing: -.035em; }
+.stage p { font: 700 2.35cqh/1.45 var(--font-text); }
+/* Texto blanco sobre rojo: nunca por debajo de --txt-grande (I-3) */
+.stage .s2__text, .stage .s3__circle p, .stage .s6__box, .stage .redbox p, .stage .s8__text { font-size: max(2.35cqh, var(--txt-grande)); }
+.stage .pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--blanco); color: var(--rojo);
+  font: var(--w-display) 4.2cqh/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em;
+  border-radius: var(--radius); padding: 0 1.6cqh;
+}
+.stage .pill--red { background: var(--rojo); color: var(--blanco); }
+.card { background: var(--blanco); color: var(--negro); border-radius: var(--radius); }
+
+/* Botellas: escala uniforme, nunca deformadas ni reflejadas.
+   Altura máxima ≈ 700 px (ampliación ≤ ×1,4 del original, plan §14.4). */
+.bottle {
+  translate: var(--tx, 0) 0;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2.2cqh 2.6cqh rgb(0 0 0 / .28));
+}
+
+/* Texto de fondo "COCA-COLA" (03 y 04) */
+.bgword {
+  inset: 11% auto 0 0; width: 100%;
+  display: grid; align-content: start;
+  font: var(--w-display) 15.2cqh/.92 var(--font-display); letter-spacing: -.02em;
+  white-space: nowrap; user-select: none; pointer-events: none;
+}
+.bgword span { display: block; }
+.bgword--pink { color: var(--rosa); }
+.bgword--grey { color: #3A3A3D; left: 5%; }
+
+/* ---------- Gotas (R13) generadas por JS ---------- */
+.drops { inset: 0; pointer-events: none; }
+.drop {
+  position: absolute; border-radius: 50%;
+  width: var(--s); height: var(--s);
+  left: var(--x); top: var(--y);
+  background:
+    radial-gradient(circle at 32% 30%, rgb(255 255 255 / .95) 0 12%, transparent 22%),
+    radial-gradient(circle at 60% 70%, rgb(255 255 255 / .35), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgb(120 0 6 / .25), rgb(80 0 4 / .55) 70%, rgb(255 255 255 / .5) 100%);
+  box-shadow: 0 .12em .2em rgb(60 0 0 / .35);
+  opacity: var(--o, 1);
+  /* El vaivén (sube hasta --ty, escala .96 y baja la opacidad al 75 %) lo anima js/main.js */
+}
+.drops--splash .drop {
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / .9) 0 14%, transparent 24%),
+    radial-gradient(circle, #9C3A12 0 40%, #4A1205 75%, #2A0A03 100%);
+  box-shadow: none;
+}
+
+/* =========================================================
+   Animación de entrada: cada capa .a parte de un estado
+   desplazado y llega a su sitio cuando la pantalla está activa.
+   ========================================================= */
+.a {
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease-out) var(--d, 0s),
+    transform var(--dur) var(--ease-out) var(--d, 0s),
+    clip-path var(--dur) var(--ease-out) var(--d, 0s);
+  will-change: transform, opacity;
+}
+.a--up    { transform: translateY(6cqh); }
+.a--down  { transform: translateY(-14cqh); }
+.a--left  { transform: translateX(-10cqw); }
+.a--right { transform: translateX(12cqw); }
+.a--fade  { transform: none; }
+.a--scale { transform: scale(.82); }
+.a--grow  { transform: translate(20cqw, 18cqh) scale(.7); }
+.a--zoom  { transform: scale(1.12); }
+.a--drop  { transform: translate(6cqw, -18cqh) rotate(6deg); }
+.a--rise  { transform: translateY(22cqh) scale(.94); }
+.a--circle{ transform: translate(-18cqw, 30cqh) scale(.6); }
+.a--beam  { transform: scaleY(0); transform-origin: bottom; }
+.a--line  { transform: scaleX(0); transform-origin: right; }
+.a--diag  { transform: translate(-22cqw, 40cqh) rotate(var(--rot, 0deg)); }
+
+/* .is-in: la pantalla ha entrado en la ventana (js/main.js). El contenido se
+   queda visible hasta que la pantalla sale por completo: sin huecos vacíos. */
+.screen.is-in .a { opacity: 1; transform: none; }
+.screen.is-in .a--diag { transform: rotate(var(--rot, 0deg)); }
+
+/* Al salir (ya fuera de la ventana) se restablece rápido para la próxima entrada */
+.screen:not(.is-in) .a { transition-duration: .45s; transition-delay: 0s; }
+
+/* Sistema cinematográfico (fase 3, paso 3): las capas que anima GSAP (js/cine.js)
+   llevan .is-cine y dejan de usar la transición .a, para que nunca las muevan dos
+   sistemas a la vez. Sin GSAP o con movimiento reducido no existe esta clase. */
+.is-cine { transition: none !important; }
+/* Sin el desplazamiento de partida de .a: GSAP no debe heredarlo como posición propia */
+.screen .a.is-cine { transform: none; }
+/* Luz que cruza la pantalla una sola vez (01 y 04); en reposo no se ve */
+.cine-light {
+  position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%; z-index: -1;
+  opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / .10) 50%, transparent 75%);
+}
+
+/* Movimiento continuo suave del producto, solo cuando está activo */
+@keyframes float { 50% { translate: var(--tx, 0) -1.2cqh; } }
+.screen.is-active .bottle { animation: float 6s var(--ease-inout) 1.4s infinite; }
+
+/* =========================================================
+   01 · Portada
+   ========================================================= */
+.s1 .stage { color: var(--blanco); }
+.s1__logo { left: 47%; top: 39%; width: 37%; }
+.s1__logo .logo { display: block; }
+.s1__bars { left: 20%; top: 44%; width: 19%; height: 12%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10%; }
+.s1__bars i { display: block; background: var(--blanco); border-radius: 999px; transform: skewX(-18deg); }
+.s1__bars i:nth-child(2) { opacity: .7; }
+.s1__bars i:nth-child(3) { opacity: .4; }
+.s1__tag { left: 47%; top: 69%; width: 40%; font: 700 max(2.6cqh, var(--txt-grande))/1.3 var(--font-text) !important; letter-spacing: .02em; }
+.s1__hint {
+  left: 50%; bottom: 5%; translate: -50% 0;
+  color: var(--blanco); text-decoration: none;
+  font: 700 max(1.9cqh, var(--txt-grande))/1 var(--font-text); letter-spacing: .2em; text-transform: uppercase;
+  display: grid; justify-items: center; gap: .6cqh;
+}
+.s1__hint span { animation: nudge 1.8s var(--ease-inout) infinite; }
+@keyframes nudge { 50% { transform: translateY(.8cqh); } }
+
+/* =========================================================
+   02 · Perfil
+   ========================================================= */
+.s2__texture {
+  position: absolute; inset: 0 0 16% 0; z-index: -2;
+  background:
+    radial-gradient(120% 90% at 30% 20%, #FF2A2F 0%, var(--rojo) 35%, var(--rojo-osc) 100%);
+}
+.s2__band { position: absolute; inset: auto 0 0 0; height: 16%; background: var(--gris-claro); z-index: -1; }
+.s2 .stage { color: var(--blanco); }
+.s2__logo { left: 6%; top: 19%; width: 40%; filter: drop-shadow(0 .4cqh .5cqh rgb(90 0 0 / .45)); }
+.s2__logo .logo { display: block; }
+.s2__pill { left: 6%; top: 51%; height: 8.5cqh; padding: 0 2.4cqh; }
+.s2__text { left: 6%; top: 64%; width: 50%; }
+/* Botella de 02 dentro de su contenedor (fase 3, paso 2). El contenedor ocupa el
+   mismo sitio y tamaño que tenía la botella, así que el reposo no cambia. */
+.s2__hero { left: 66%; top: 13%; height: min(80cqh, 700px); aspect-ratio: 178 / 516; }
+.s2__hero .s2__bottle { position: absolute; left: 0; top: 0; height: 100%; }
+/* Luz ambiental, independiente de la foto: halo detrás de la botella y una franja
+   de luz que cruza el fondo una sola vez al entrar (opacidad 0 en reposo) */
+.s2__halo {
+  position: absolute; left: 50%; top: 47%; width: 200%; height: 92%;
+  translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(255 140 130 / .30), rgb(255 70 70 / .12) 55%, transparent);
+}
+.s2__light {
+  position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%;
+  opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / .12) 50%, transparent 75%);
+}
+
+/* =========================================================
+   03 · Presentación
+   ========================================================= */
+.s3__bottle { --rot: 18deg; left: 9%; top: 26%; height: min(84cqh, 700px); transform-origin: 50% 80%; }
+.s3__drops { left: 0; top: 0; width: 58%; height: 70%; }
+.s3__title { left: 47%; top: 26%; width: 49%; color: var(--negro); }
+.s3__circle {
+  left: 47%; top: 38%; width: 49%; aspect-ratio: 1;
+  border-radius: 50%; background: var(--rojo); color: var(--blanco);
+  padding: 7cqh 12% 0; display: grid; align-content: start; gap: 2cqh;
+  box-shadow: 0 3cqh 6cqh rgb(244 0 9 / .25);
+}
+.s3__ctitle { font: var(--w-display) 6.4cqh/.95 var(--font-display) !important; text-transform: uppercase; text-align: center; }
+.s3__circle p:not(.s3__ctitle) { padding-inline: 4%; }
+
+/* =========================================================
+   04 · Experiencia
+   ========================================================= */
+.s4 .stage { color: var(--blanco); }
+.s4__title { left: 3%; top: 24%; width: 66%; font-size: 9.5cqh; }
+.s4__text { left: 3%; top: 39%; width: 56%; }
+.s4__silhouette {
+  left: 3%; top: 60%; width: 50%; aspect-ratio: 1548 / 540;
+  background: url("../assets/img/silueta-botella.webp") center / contain no-repeat;
+  display: grid; align-items: center; padding: 0 30% 0 4%;
+}
+.s4__silhouette p { color: #3B3B3E; font-size: 2.1cqh !important; }
+.s4__photo {
+  left: 68%; top: 14%; width: 28%; aspect-ratio: 454 / 508;
+  border-radius: 2.2cqh; overflow: hidden;
+  box-shadow: 0 4cqh 8cqh rgb(0 0 0 / .55), 0 0 0 .5cqh rgb(244 0 9 / .9);
+}
+.s4__photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Luz ambiental de 04: foco cálido muy suave detrás de la foto (se enciende al entrar) */
+.s4__amb {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(55% 70% at 80% 45%, rgb(244 0 9 / .14), transparent 70%);
+}
+
+/* =========================================================
+   05 · Composición promocional
+   ========================================================= */
+.s5 .stage { color: var(--blanco); }
+.s5__titles { left: 2.5%; top: 16%; width: 36%; display: grid; gap: 1.2cqh; }
+.s5__titles .title { position: static; font-size: 7.4cqh; }
+.s5__card-img { left: 2.5%; top: 46%; width: 17.5%; height: 45%; overflow: hidden; padding: 0; }
+.s5__card-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.s5__card-text { left: 21%; top: 46%; width: 18%; height: 45%; padding: 3cqh 1.4cqw; font-size: 2.2cqh !important; }
+.s5__beam {
+  left: 39%; top: 58%; width: 22%; height: 42%;
+  background: linear-gradient(to bottom, rgb(255 255 255 / .95), rgb(255 255 255 / .75));
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+.s5__shadow {
+  left: 43%; top: 56%; width: 14%; height: 4cqh; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(90 0 0 / .5), transparent);
+}
+.s5__bottle { --tx: -50%; left: 50%; top: 11%; height: min(48cqh, 560px); }
+.s5__rtitle { left: 61%; top: 16%; width: 35.5%; }
+.s5__c1, .s5__c2, .s5__c3 { left: 61%; width: 35.5%; height: 19%; padding: 2.4cqh 1.6cqw; display: flex; align-items: center; }
+.s5__c1 { top: 27%; } .s5__c2 { top: 49%; } .s5__c3 { top: 71%; }
+
+/* =========================================================
+   06 · Información
+   ========================================================= */
+.s6__bottle { --rot: 0deg; left: 4%; top: 18%; height: min(78cqh, 700px); }
+.s6__ring {
+  left: 1%; top: 30%; width: 32%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgb(244 0 9 / .14), rgb(244 0 9 / 0) 70%);
+  z-index: -1;
+}
+.s6__title { left: 36.5%; top: 20%; width: 58%; }
+.s6__box { left: 36.5%; top: 33%; width: 58%; padding: 2.6cqh 1.6cqw; background: var(--rojo); color: var(--blanco); border-radius: var(--radius); text-align: justify; }
+.s6__pill { left: 43%; top: 53%; width: 52.7%; height: 10cqh; }
+.s6__text { left: 44.5%; top: 67%; width: 52.5%; display: grid; gap: 2cqh; text-align: justify; color: var(--negro); }
+
+/* =========================================================
+   07 · Campaña
+   ========================================================= */
+.s7__title { left: 3%; top: 16%; width: 94%; text-align: center; color: var(--negro); white-space: nowrap; }
+.s7__bottle { --tx: -50%; left: 50%; top: 21%; height: min(76cqh, 700px); z-index: 2; }
+.redbox { background: var(--rojo); color: var(--blanco); border-radius: var(--radius); padding: 2.6cqh 1.6cqw; display: grid; gap: 1.2cqh; }
+.redbox h3 { font: var(--w-display) 4.6cqh/1 var(--font-display); text-transform: uppercase; }
+.redbox p { text-align: justify; }
+.s7__box-l { left: 2.5%; top: 36%; width: 33%; }
+/* Columna derecha (caja roja y su párrafo) desplazada un 3 %: termina en el 94,5 %,
+   como el texto de 08, y deja libre la columna de los puntos de navegación, que en
+   esta pantalla son rojos y no se veían sobre la caja roja. Mismo ancho y alineación. */
+.s7__box-r { left: 61.5%; top: 36%; width: 33%; }
+.s7__p-l { left: 2.5%; top: 68%; width: 34%; text-align: justify; color: var(--negro); }
+.s7__p-r { left: 61.5%; top: 68%; width: 33%; text-align: justify; color: var(--negro); }
+
+/* =========================================================
+   08 · Cierre
+   ========================================================= */
+.s8 .stage { color: var(--blanco); }
+.s8__photo {
+  left: 2%; top: 14%; width: 36%; aspect-ratio: 507 / 510;
+  border-radius: 50% 50% 3cqh 3cqh / 38% 38% 3cqh 3cqh; overflow: hidden;
+  box-shadow: 0 4cqh 9cqh rgb(80 0 0 / .45);
+}
+.s8__photo img { width: 100%; height: 100%; object-fit: cover; }
+.s8__title { left: 40%; top: 20%; width: 57%; text-align: right; }
+.s8__line { left: 44%; top: 39%; width: 53%; margin: 0; border: 0; height: .35cqh; background: var(--blanco); }
+.s8__pill { left: 50%; top: 43%; width: 46.5%; height: 11cqh; }
+.s8__text { left: 57.5%; top: 58%; width: 37%; text-align: justify; } /* termina en el 94,5 %: deja libre la columna de los puntos */
+/* Aviso legal sobre placa de rojo oscuro: blanco sobre #B5000B = 7,1:1 (I-3) */
+.s8__legal { left: 40%; bottom: 4%; width: 57%; font: 600 max(1.45cqh, .8125rem)/1.45 var(--font-text) !important; text-align: right; background: var(--rojo-osc); padding: .9cqh 1.4cqh; border-radius: .6cqh; }
+/* Versión breve para la publicación: una sola línea pegada a la derecha, sin invadir la columna de los puntos */
+.s8__legal--mini { left: auto; right: 5.5%; width: auto; }
+
+/* =========================================================
+   Vertical y móvil: las capas pasan a flujo en columna
+   ========================================================= */
+/* También con poca altura (móvil u otra pantalla en horizontal, I-6): el escenario
+   16:9 dejaría el texto en 8–10 px. Misma consulta en js/main.js (COLUMNA). */
+@media (max-aspect-ratio: 4/3), (max-width: 820px), (max-height: 540px) {
+  html { scroll-snap-type: y proximity; }
+  .screen { height: auto; min-height: 100svh; padding: 5.5rem 0 3rem; }
+  .stage {
+    width: min(100%, 40rem); aspect-ratio: auto; max-height: none;
+    container-type: inline-size;
+    display: flex; flex-direction: column; gap: 1.1rem;
+    padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+  }
+  .stage > * { position: relative; left: auto !important; top: auto !important; right: auto; bottom: auto !important; width: auto !important; height: auto !important; translate: none !important; }
+  .title { font-size: clamp(2.1rem, 11cqw, 3.4rem); }
+  .title--giant { font-size: clamp(2.6rem, 14cqw, 4.4rem); }
+  .title--sm { font-size: clamp(1.6rem, 7.5cqw, 2.4rem); }
+  .stage p { font-size: clamp(.95rem, 4cqw, 1.08rem); }
+  .stage .pill { font-size: clamp(1.5rem, 6cqw, 1.75rem); padding: .7rem 1.1rem; align-self: flex-start; }
+  .bottle { --tx: 0 !important; height: min(58svh, 30rem) !important; align-self: center; }
+  .a--diag, .screen.is-in .a--diag { --rot: 10deg; }
+  .a--grow { transform: scale(.85); }
+  .a--right, .a--left { transform: translateY(3rem); }
+  .a--circle { transform: scale(.85); }
+  .stage { isolation: isolate; }
+  .bgword { position: absolute !important; inset: 3rem auto auto 0 !important; font-size: 22cqw; z-index: -1; }
+  .screen.is-in .bgword { opacity: .45; }
+  .drops { position: absolute !important; inset: 0 !important; }
+  .nav__links { display: none; }
+  .nav__logo { width: 96px; }
+  .nav__inner { padding: .9rem max(1.25rem, env(safe-area-inset-right)) .9rem max(1.25rem, env(safe-area-inset-left)); }
+  .nav__brand { font-size: .75rem; }
+  /* Barra con fondo propio: el contenido pasa por debajo sin mezclarse y el texto
+     mantiene el contraste (blanco sobre #B5000B = 7,1:1) (I-3) */
+  .nav { background: var(--nav-bg, transparent); transition: color .6s var(--ease-inout), opacity .6s var(--ease-inout), transform .6s var(--ease-out), background-color .6s var(--ease-inout); }
+  .nav[data-theme="red"] { --nav-bg: var(--rojo-osc); }
+  .nav[data-theme="light"] { --nav-bg: rgb(255 255 255 / .96); }
+  .nav[data-theme="dark"] { --nav-bg: rgb(30 30 32 / .96); }
+
+  /* Botón de menú (I-4) */
+  .nav__toggle {
+    display: inline-grid; place-items: center; margin-left: auto;
+    width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: inherit; cursor: pointer;
+  }
+  .nav__toggle-icon, .nav__toggle-icon::before, .nav__toggle-icon::after {
+    display: block; width: 1.35rem; height: 2px; border-radius: 2px; background: currentColor;
+    transition: transform .3s var(--ease-out), background-color .2s;
+  }
+  .nav__toggle-icon { position: relative; }
+  .nav__toggle-icon::before, .nav__toggle-icon::after { content: ""; position: absolute; left: 0; }
+  .nav__toggle-icon::before { top: -7px; }
+  .nav__toggle-icon::after { top: 7px; }
+  .nav__toggle[aria-expanded="true"] .nav__toggle-icon { background: transparent; }
+  .nav__toggle[aria-expanded="true"] .nav__toggle-icon::before { transform: translateY(7px) rotate(45deg); }
+  .nav__toggle[aria-expanded="true"] .nav__toggle-icon::after { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Los puntos se convierten en un panel con el nombre de cada pantalla (I-4) */
+  .dots { display: none; }
+  .dots.is-open {
+    display: grid; position: fixed; top: 4.25rem; right: 1rem; left: auto; transform: none; z-index: 30;
+    width: min(17rem, calc(100vw - 2rem)); max-height: calc(100svh - 5.5rem); overflow-y: auto;
+    padding: .5rem; gap: .15rem;
+    background: var(--blanco); border-radius: 1rem; box-shadow: 0 1.2rem 3rem rgb(0 0 0 / .3);
+  }
+  .dots.is-open a {
+    width: auto; height: auto; min-height: 2.75rem; border: 0; border-radius: .6rem; transform: none;
+    display: flex; align-items: center; gap: .75rem; padding: .55rem .85rem;
+    color: var(--negro); background: transparent; text-decoration: none;
+    font: 700 1rem/1.25 var(--font-text);
+  }
+  .dots.is-open a::before { content: ""; flex: none; width: .6rem; height: .6rem; border-radius: 50%; border: 2px solid var(--rojo); }
+  .dots.is-open a::after { content: attr(aria-label); }
+  .dots.is-open a[aria-current="true"] { background: var(--rojo-osc); color: var(--blanco); transform: none; }
+  .dots.is-open a[aria-current="true"]::before { background: var(--blanco); border-color: var(--blanco); }
+  .dots.is-open a:focus-visible { outline-color: var(--negro); outline-offset: 2px; }
+
+  .s1 .stage { align-items: center; justify-content: center; min-height: calc(100svh - 8.5rem); text-align: center; }
+  .s1__logo { width: min(80%, 22rem) !important; }
+  .s1__bars { width: 7rem !important; height: 2.4rem !important; order: -1; }
+  .s1__tag { font-size: var(--txt-grande) !important; }
+  .s1__hint { position: absolute !important; bottom: -1.5rem !important; left: 50% !important; translate: -50% 0 !important; }
+
+  .s2__texture { inset: 0 0 7rem 0; }
+  .s2__band { height: 7rem; }
+  .s2__logo { width: min(75%, 20rem) !important; }
+  .s2__pill { height: auto !important; }
+  .s2__hero { align-self: center; aspect-ratio: auto; }
+  .s2__hero .s2__bottle { position: relative; display: block; }
+
+  .s3__circle { aspect-ratio: auto; border-radius: 2rem; padding: 1.6rem 1.4rem; }
+  .s3__ctitle { font-size: 2rem !important; }
+  .s3__bottle { order: -1; }
+  .s3 .bgword { top: 5rem !important; }
+
+  .s4__title { font-size: clamp(2.1rem, 11cqw, 3.4rem); }
+  .s4__silhouette { width: 100% !important; aspect-ratio: 1548 / 540; padding: 0 30% 0 5%; }
+  .s4__silhouette p { font-size: clamp(.8125rem, 2.9cqw, .9rem) !important; } /* mínimo 13 px (M-2) */
+  .s4__photo { width: min(100%, 22rem) !important; aspect-ratio: 454 / 508; align-self: center; }
+
+  .s5__titles .title { font-size: clamp(2rem, 10cqw, 3rem); }
+  .s5__card-img { width: min(100%, 20rem) !important; aspect-ratio: 1; align-self: center; }
+  .s5__card-text, .s5__c1, .s5__c2, .s5__c3 { padding: 1.1rem 1.2rem; }
+  .s5__card-text { font-size: clamp(.95rem, 4cqw, 1.08rem) !important; } /* 2.2cqh dependía del alto de la ventana */
+  /* El haz pasa a ser el pedestal de la botella: va justo debajo de ella, en el
+     flujo, y no detrás de los titulares (I-2) */
+  .s5__beam { order: 1; align-self: center; width: min(70%, 16rem) !important; height: 7.5rem !important; margin-top: -3.3rem; z-index: -1; }
+  .s5__rtitle, .s5__c1, .s5__c2, .s5__c3 { order: 2; }
+  .s5__shadow { display: none; }
+
+  .s6__bottle { order: -1; }
+  .s6__ring { position: absolute !important; width: 22rem !important; height: 22rem !important; top: 3rem !important; left: 50% !important; translate: -50% 0 !important; }
+  .s6__pill { height: auto !important; padding: .8rem 1.1rem; }
+
+  .s7__title { white-space: normal; }
+  .s7__bottle { order: 0; }
+
+  .s8__photo { width: min(100%, 22rem) !important; aspect-ratio: 507 / 510; align-self: center; }
+  .s8__title { text-align: left; }
+  .s8__line { height: 3px !important; width: 100% !important; }
+  .s8__pill { height: auto !important; padding: .8rem 1.1rem; }
+  .s8__legal { text-align: left; font-size: .8125rem !important; padding: .75rem .9rem; border-radius: .6rem; }
+  .s8__legal--mini { right: auto; }
+}
+
+/* Preferencia de movimiento reducido: sin desplazamientos ni bucles */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .a, .screen.is-in .a { transform: none !important; transition: opacity .4s linear !important; }
+  .a--diag, .screen.is-in .a--diag { transform: rotate(var(--rot, 0deg)) !important; }
+  .drop, .screen.is-active .bottle, .s1__hint span { animation: none !important; }
+  .backdrop { transition: none; }
+}
